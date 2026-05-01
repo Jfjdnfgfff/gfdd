@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CMS Dashboard — لوحة إدارة المحتوى</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<script src="site-customizer.js"></script>
+<style>
+:root{
+  --bg:#080808;--card:#111;--card2:#161616;--border:rgba(255,255,255,.07);
+  --blue:#3b82f6;--blue-g:rgba(59,130,246,.12);--blue-d:#2563eb;
+  --muted:#64748b;--text:#f1f5f9;--r:12px;
+  --green:#22c55e;--green-g:rgba(34,197,94,.1);
+  --orange:#f59e0b;--orange-g:rgba(245,158,11,.1);
+  --red:#ef4444;--red-g:rgba(239,68,68,.1);
+  --purple:#a855f7;--purple-g:rgba(168,85,247,.12);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+
+/* ── Topbar ── */
+.topbar{
+  position:sticky;top:0;z-index:300;
+  background:rgba(8,8,8,.95);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:0 20px;height:58px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{width:34px;height:34px;background:var(--blue);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;
+  box-shadow:0 0 20px var(--blue-g);flex-shrink:0}
+.brand-name{font-size:14px;font-weight:700}
+.brand-sub{font-size:10px;color:var(--muted)}
+.top-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.changes-badge{
+  background:var(--orange-g);border:1px solid rgba(245,158,11,.3);
+  color:var(--orange);font-size:11px;font-weight:700;
+  padding:4px 10px;border-radius:20px;display:flex;align-items:center;gap:5px;
+}
+
+/* ── Layout ── */
+.layout{display:flex;flex:1;min-height:0}
+
+/* ── Sidebar ── */
+.sidebar{
+  width:220px;flex-shrink:0;
+  background:var(--card);border-left:1px solid var(--border);
+  padding:14px 8px;overflow-y:auto;
+  position:sticky;top:58px;height:calc(100vh - 58px);
+}
+.side-group-label{
+  font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;
+  color:var(--muted);padding:10px 10px 4px;margin-top:4px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 10px;border-radius:9px;cursor:pointer;
+  font-size:12px;color:var(--muted);
+  transition:all .15s;border:none;background:none;
+  text-align:right;width:100%;font-family:inherit;
+}
+.nav-item:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.nav-item.active{background:var(--blue-g);color:var(--blue);font-weight:600}
+.nav-item i{width:15px;text-align:center;font-size:12px;flex-shrink:0}
+.nav-badge{
+  margin-right:auto;background:var(--orange);color:#000;
+  font-size:9px;font-weight:800;padding:2px 6px;border-radius:10px;
+  display:none;flex-shrink:0;
+}
+.nav-badge.on{display:block}
+
+/* ── Main Content ── */
+.main{flex:1;overflow-y:auto;padding:24px}
+
+/* ── Section Panel ── */
+.panel{display:none}
+.panel.active{display:block;animation:fadeUp .2s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.section-header{margin-bottom:20px}
+.section-header h2{font-size:20px;font-weight:700;display:flex;align-items:center;gap:10px}
+.section-icon{
+  width:36px;height:36px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;
+}
+.section-header p{font-size:13px;color:var(--muted);margin-top:4px;padding-right:46px}
+
+/* ── Cards ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);margin-bottom:16px}
+.card-h{
+  padding:13px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  justify-content:space-between;
+}
+.card-tag{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+  padding:3px 8px;border-radius:5px;
+}
+.tag-text{background:var(--blue-g);color:var(--blue)}
+.tag-img{background:var(--purple-g);color:var(--purple)}
+.tag-style{background:var(--orange-g);color:var(--orange)}
+.card-title{font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px}
+.card-title i{color:var(--muted);font-size:12px}
+.card-b{padding:16px}
+
+/* ── Form Controls ── */
+.field{margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+.field-label{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:6px;
+}
+.field-label label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.field-orig{font-size:10px;color:var(--muted);background:rgba(255,255,255,.04);
+  padding:2px 7px;border-radius:4px;max-width:220px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;cursor:pointer;direction:ltr;
+}
+.field-orig:hover{color:var(--text)}
+input[type=text],input[type=url],input[type=number],select,textarea{
+  width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:9px;color:var(--text);font-size:13px;padding:9px 12px;
+  outline:none;transition:border-color .2s;font-family:inherit;
+}
+textarea{resize:vertical;min-height:80px;line-height:1.6}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-g)}
+select option{background:#1a1a1a}
+.input-changed{border-color:rgba(34,197,94,.5)!important;background:rgba(34,197,94,.04)!important}
+
+/* Field row */
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* Slider */
+.slider-wrap{display:flex;align-items:center;gap:10px;margin-top:6px}
+input[type=range]{
+  flex:1;-webkit-appearance:none;height:4px;border-radius:4px;
+  background:rgba(255,255,255,.1);outline:none;border:none;padding:0;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:var(--blue);cursor:pointer;
+}
+.slider-val{min-width:40px;text-align:center;font-size:12px;font-weight:700;
+  color:var(--blue);background:var(--blue-g);padding:3px 7px;border-radius:5px}
+
+/* Color */
+.color-wrap{display:flex;align-items:center;gap:8px;margin-top:6px}
+input[type=color]{
+  width:40px;height:36px;padding:2px;border:1px solid var(--border);
+  border-radius:8px;background:rgba(255,255,255,.04);cursor:pointer;flex-shrink:0;
+}
+.color-hex{
+  flex:1;background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:8px;color:var(--text);font-size:12px;padding:8px 10px;
+  outline:none;font-family:monospace;
+}
+.color-hex:focus{border-color:var(--blue)}
+
+/* ── Image Uploader ── */
+.img-uploader{
+  background:var(--card2);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;
+  transition:border-color .2s;
+}
+.img-uploader.changed{border-color:rgba(34,197,94,.5)}
+.img-up-info{padding:10px 12px;border-bottom:1px solid var(--border)}
+.img-up-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.img-up-name{font-size:12px;font-weight:600;margin-top:2px}
+.img-thumb{
+  height:110px;background:#0a0a0a;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  cursor:pointer;position:relative;
+}
+.img-thumb img{max-width:100%;max-height:100%;object-fit:contain;transition:opacity .2s}
+.img-thumb:hover img{opacity:.7}
+.img-thumb-overlay{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:#fff;font-weight:600;gap:6px;
+  opacity:0;transition:opacity .2s;background:rgba(0,0,0,.5);
+}
+.img-thumb:hover .img-thumb-overlay{opacity:1}
+.img-ph{font-size:26px;color:rgba(255,255,255,.15)}
+.img-up-bottom{padding:10px 12px;display:flex;flex-direction:column;gap:7px}
+.img-url-inp{
+  width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:8px;color:var(--text);font-size:11px;padding:7px 10px;
+  outline:none;font-family:inherit;direction:ltr;
+}
+.img-url-inp:focus{border-color:var(--blue)}
+.img-btns{display:flex;gap:5px}
+
+/* ── Image Grid ── */
+.img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+
+/* ── Buttons ── */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;padding:8px 16px;
+  border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;
+  border:none;transition:all .2s;font-family:inherit;text-decoration:none;
+}
+.btn-blue{background:var(--blue);color:#fff;box-shadow:0 0 16px var(--blue-g)}
+.btn-blue:hover{background:var(--blue-d)}
+.btn-green{background:var(--green-g);color:var(--green);border:1px solid rgba(34,197,94,.3)}
+.btn-green:hover{background:rgba(34,197,94,.18)}
+.btn-red{background:var(--red-g);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.btn-red:hover{background:rgba(239,68,68,.18)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.btn-purple{background:var(--purple-g);color:var(--purple);border:1px solid rgba(168,85,247,.2)}
+.btn-purple:hover{background:rgba(168,85,247,.2)}
+.btn-sm{padding:5px 10px;font-size:11px;border-radius:6px}
+.btn-xs{padding:4px 9px;font-size:10px;border-radius:5px;flex:1;justify-content:center}
+
+/* ── Overview ── */
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:20px}
+.ov-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:16px;text-align:center;
+  cursor:pointer;transition:all .2s;
+}
+.ov-card:hover{border-color:rgba(59,130,246,.4);transform:translateY(-2px)}
+.ov-card-icon{font-size:22px;margin-bottom:8px}
+.ov-card-val{font-size:22px;font-weight:800;color:var(--blue)}
+.ov-card-label{font-size:11px;color:var(--muted);margin-top:3px}
+.info-box{
+  background:var(--blue-g);border:1px solid rgba(59,130,246,.2);
+  border-radius:var(--r);padding:13px 16px;margin-bottom:18px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  font-size:13px;color:var(--muted);
+}
+.info-box strong{color:var(--blue)}
+
+/* ── Toast ── */
+#toast{
+  position:fixed;bottom:20px;left:50%;
+  transform:translateX(-50%) translateY(14px);
+  background:var(--card);border:1px solid var(--border);
+  color:var(--text);padding:11px 18px;border-radius:var(--r);
+  font-size:12px;font-weight:500;
+  box-shadow:0 8px 40px rgba(0,0,0,.7);
+  display:flex;align-items:center;gap:8px;
+  opacity:0;transition:all .25s;z-index:9999;white-space:nowrap;
+  pointer-events:none;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.s{border-color:rgba(34,197,94,.4)} #toast.s i{color:var(--green)}
+#toast.e{border-color:rgba(239,68,68,.4)} #toast.e i{color:var(--red)}
+#toast.i{border-color:rgba(59,130,246,.4)} #toast.i i{color:var(--blue)}
+
+/* ── Hamburger button (mobile only) ── */
+.ham-btn{
+  display:none;width:38px;height:38px;border:1px solid var(--border);
+  background:rgba(255,255,255,.05);border-radius:9px;
+  align-items:center;justify-content:center;
+  cursor:pointer;font-size:16px;color:var(--text);flex-shrink:0;
+}
+
+/* ── Mobile overlay backdrop ── */
+.sidebar-backdrop{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);
+  z-index:200;backdrop-filter:blur(2px);
+}
+.sidebar-backdrop.open{display:block}
+
+/* ── Bottom action bar (mobile) ── */
+.mobile-bar{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:150;
+  background:rgba(10,10,10,.97);border-top:1px solid var(--border);
+  padding:10px 12px;gap:8px;
+  backdrop-filter:blur(12px);
+}
+
+/* ══ TABLET (≤ 900px) ══ */
+@media(max-width:900px){
+  .brand-sub{display:none}
+  .changes-badge span:not(:last-child){display:none}
+  .btn span{display:none}
+  .btn{padding:8px 10px}
+  .btn i{font-size:13px}
+}
+
+/* ══ MOBILE (≤ 768px) ══ */
+@media(max-width:768px){
+  /* Topbar */
+  .topbar{padding:0 12px;height:52px}
+  .brand-name{font-size:13px}
+  .brand-sub{display:none}
+  .ham-btn{display:flex}
+  .top-actions .btn-red,.top-actions .btn-blue{display:none}
+  .changes-badge{font-size:10px;padding:3px 8px}
+
+  /* Layout */
+  .layout{flex-direction:column}
+
+  /* Sidebar — slide-in drawer from the right (RTL) */
+  .sidebar{
+    position:fixed;top:52px;right:0;bottom:0;
+    width:260px;height:auto;
+    z-index:250;
+    transform:translateX(100%);
+    transition:transform .28s cubic-bezier(.4,0,.2,1);
+    border-left:1px solid var(--border);
+    border-bottom:none;
+    overflow-y:auto;
+    padding:12px 8px 80px;
+  }
+  .sidebar.open{transform:translateX(0)}
+  .side-group-label{display:block}
+
+  /* Main */
+  .main{padding:14px;padding-bottom:80px}
+
+  /* Grids */
+  .img-grid{grid-template-columns:1fr 1fr}
+  .field-row{grid-template-columns:1fr}
+  .ov-grid{grid-template-columns:1fr 1fr}
+
+  /* Cards */
+  .card-b{padding:12px}
+  .card-h{padding:10px 12px}
+
+  /* Section header */
+  .section-header h2{font-size:17px}
+  .section-header p{font-size:12px;padding-right:46px}
+
+  /* Field orig — hide on very small */
+  .field-orig{max-width:130px}
+
+  /* Bottom bar */
+  .mobile-bar{display:flex}
+
+  /* Toast higher to avoid bottom bar */
+  #toast{bottom:76px}
+}
+
+/* ══ SMALL PHONES (≤ 480px) ══ */
+@media(max-width:480px){
+  .topbar{padding:0 10px;height:50px}
+  .brand-icon{width:30px;height:30px;font-size:13px}
+  .brand-name{font-size:12px}
+  .ham-btn{width:34px;height:34px;font-size:14px}
+
+  .img-grid{grid-template-columns:1fr}
+  .ov-grid{grid-template-columns:1fr 1fr}
+
+  .pin-row{gap:7px}
+  .pin-cell{width:44px;height:52px;font-size:20px}
+
+  .sidebar{width:100%;right:0;transform:translateX(0);
+    transform:translateY(-100%);top:50px;height:calc(100vh - 50px);
+    border-left:none;border-top:1px solid var(--border);}
+  .sidebar.open{transform:translateY(0)}
+
+  .login-box{padding:28px 20px;margin:12px}
+  .pass-box{padding:20px 16px;margin:12px}
+
+  .field-orig{display:none}
+  .info-box{font-size:12px}
+  .info-box .btn{display:inline-flex}
+
+  .section-header{margin-bottom:14px}
+  .section-header h2{font-size:15px}
+  .section-icon{width:30px;height:30px;font-size:13px}
+}
+
+/* ══ LARGE SCREENS (≥ 1280px) ══ */
+@media(min-width:1280px){
+  .sidebar{width:240px}
+  .main{padding:28px 32px}
+  .img-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+}
+input[type=file]{display:none}
+
+/* ── LOGIN OVERLAY ── */
+#loginOverlay{
+  position:fixed;inset:0;z-index:9000;
+  background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;
+  transition:opacity .35s,visibility .35s;
+}
+#loginOverlay.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.login-box{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:20px;padding:36px 32px;width:100%;max-width:380px;
+  text-align:center;
+  box-shadow:0 24px 80px rgba(0,0,0,.7);
+}
+.login-icon{
+  width:60px;height:60px;background:var(--blue);border-radius:18px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;color:#fff;margin:0 auto 18px;
+  box-shadow:0 0 40px var(--blue-g);
+}
+.login-title{font-size:20px;font-weight:800;margin-bottom:4px}
+.login-sub{font-size:12px;color:var(--muted);margin-bottom:24px}
+.pin-row{display:flex;gap:10px;justify-content:center;margin-bottom:20px}
+.pin-cell{
+  width:52px;height:58px;background:rgba(255,255,255,.05);
+  border:1px solid var(--border);border-radius:12px;
+  font-size:24px;font-weight:800;text-align:center;
+  color:var(--text);outline:none;caret-color:var(--blue);
+  transition:border-color .2s,background .2s;
+  direction:ltr;
+}
+.pin-cell:focus{border-color:var(--blue);background:var(--blue-g)}
+.pin-cell.filled{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.06)}
+.pin-cell.error{border-color:var(--red)!important;background:var(--red-g)!important;animation:shake .3s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.login-hint{font-size:11px;color:var(--muted);margin-top:6px;min-height:16px}
+.login-hint.err{color:var(--red)}
+.login-hint.ok{color:var(--green)}
+.login-attempts{font-size:10px;color:var(--muted);margin-top:12px}
+
+/* ── Change Password Modal ── */
+#passModal{
+  position:fixed;inset:0;z-index:8000;
+  background:rgba(0,0,0,.7);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;visibility:hidden;transition:all .25s;
+}
+#passModal.open{opacity:1;visibility:visible}
+.pass-box{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:28px;width:100%;max-width:360px;
+}
+.pass-box h3{font-size:16px;font-weight:700;margin-bottom:16px;
+  display:flex;align-items:center;gap:8px}
+.pass-field{margin-bottom:12px}
+.pass-field label{display:block;font-size:11px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px}
+.pass-input{
+  width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);
+  border-radius:9px;color:var(--text);font-size:15px;padding:10px 12px;
+  outline:none;transition:border-color .2s;letter-spacing:4px;direction:ltr;
+  font-family:monospace;
+}
+.pass-input:focus{border-color:var(--blue)}
+.font-preview-box{
+  margin-top:10px;padding:12px 14px;
+  background:rgba(255,255,255,.03);border:1px solid var(--border);
+  border-radius:9px;font-size:17px;transition:font-family .3s;
+  color:var(--text);
+}
+</style>
+</head>
+<body>
+
+<!-- ══════ TOPBAR ══════ -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon"><i class="fas fa-layer-group"></i></div>
+    <div>
+      <div class="brand-name">CMS Dashboard</div>
+      <div class="brand-sub">لوحة إدارة محتوى الموقع</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <div class="changes-badge" id="changesBadge" style="display:none">
+      <i class="fas fa-circle" style="font-size:7px"></i>
+      <span id="changesCount">0</span> <span>تعديل</span>
+    </div>
+    <button class="btn btn-green" onclick="saveAll()">
+      <i class="fas fa-save"></i> <span>حفظ الكل</span>
+    </button>
+    <a href="/index.html" target="_blank" class="btn btn-blue">
+      <i class="fas fa-eye"></i> <span>عرض الموقع</span>
+    </a>
+    <button class="btn btn-red" onclick="resetAll()">
+      <i class="fas fa-undo"></i> <span>إعادة تعيين</span>
+    </button>
+    <button class="ham-btn" id="hamBtn" onclick="toggleSidebar()" title="القائمة">
+      <i class="fas fa-bars" id="hamIcon"></i>
+    </button>
+  </div>
+</header>
+
+<!-- Mobile sidebar backdrop -->
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+
+<!-- Mobile bottom action bar -->
+<div class="mobile-bar">
+  <button class="btn btn-green" style="flex:1" onclick="saveAll()">
+    <i class="fas fa-save"></i> حفظ
+  </button>
+  <a href="/index.html" target="_blank" class="btn btn-blue" style="flex:1">
+    <i class="fas fa-eye"></i> معاينة
+  </a>
+  <button class="btn btn-ghost" onclick="openPassModal()" style="padding:8px 12px">
+    <i class="fas fa-key"></i>
+  </button>
+  <button class="btn btn-red" onclick="resetAll()" style="padding:8px 12px">
+    <i class="fas fa-undo"></i>
+  </button>
+</div>
+
+<div class="layout">
+
+<!-- ══════ SIDEBAR ══════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="side-group-label">عام</div>
+  <button class="nav-item active" onclick="go('overview',this)">
+    <i class="fas fa-home"></i> الرئيسية
+  </button>
+  <button class="nav-item" onclick="go('style',this)">
+    <i class="fas fa-paint-brush"></i> الخطوط والألوان
+    <span class="nav-badge" id="badge-style"></span>
+  </button>
+
+  <div class="side-group-label">أقسام الموقع</div>
+  <button class="nav-item" onclick="go('hero',this)">
+    <i class="fas fa-star"></i> Hero القسم الرئيسي
+    <span class="nav-badge" id="badge-hero"></span>
+  </button>
+  <button class="nav-item" onclick="go('principles',this)">
+    <i class="fas fa-list-ul"></i> المبادئ التدريبية
+    <span class="nav-badge" id="badge-principles"></span>
+  </button>
+  <button class="nav-item" onclick="go('plans',this)">
+    <i class="fas fa-dumbbell"></i> الخطط التدريبية
+    <span class="nav-badge" id="badge-plans"></span>
+  </button>
+  <button class="nav-item" onclick="go('features',this)">
+    <i class="fas fa-mobile-alt"></i> مميزات التطبيق
+    <span class="nav-badge" id="badge-features"></span>
+  </button>
+  <button class="nav-item" onclick="go('testimonials',this)">
+    <i class="fas fa-quote-right"></i> آراء المستخدمين
+    <span class="nav-badge" id="badge-testimonials"></span>
+  </button>
+  <button class="nav-item" onclick="go('pricing',this)">
+    <i class="fas fa-tag"></i> الأسعار والاشتراكات
+    <span class="nav-badge" id="badge-pricing"></span>
+  </button>
+  <button class="nav-item" onclick="go('faq',this)">
+    <i class="fas fa-question-circle"></i> الأسئلة الشائعة
+    <span class="nav-badge" id="badge-faq"></span>
+  </button>
+
+  <button class="nav-item" onclick="openPassModal()" style="margin-top:2px">
+    <i class="fas fa-key"></i> تغيير كود الدخول
+  </button>
+
+  <div class="side-group-label">الصور</div>
+  <button class="nav-item" onclick="go('img-logos',this)">
+    <i class="fas fa-trademark"></i> اللوغو والعلامة
+    <span class="nav-badge" id="badge-img-logos"></span>
+  </button>
+  <button class="nav-item" onclick="go('img-hero-imgs',this)">
+    <i class="fas fa-image"></i> صور الهيرو
+    <span class="nav-badge" id="badge-img-hero-imgs"></span>
+  </button>
+  <button class="nav-item" onclick="go('img-media',this)">
+    <i class="fas fa-newspaper"></i> شعارات الإعلام
+    <span class="nav-badge" id="badge-img-media"></span>
+  </button>
+  <button class="nav-item" onclick="go('img-app',this)">
+    <i class="fas fa-mobile"></i> صور التطبيق
+    <span class="nav-badge" id="badge-img-app"></span>
+  </button>
+  <button class="nav-item" onclick="go('img-plans-imgs',this)">
+    <i class="fas fa-images"></i> صور الخطط
+    <span class="nav-badge" id="badge-img-plans-imgs"></span>
+  </button>
+  <button class="nav-item" onclick="go('img-transforms',this)">
+    <i class="fas fa-user-check"></i> صور التحولات
+    <span class="nav-badge" id="badge-img-transforms"></span>
+  </button>
+  <button class="nav-item" onclick="go('img-icons',this)">
+    <i class="fas fa-shapes"></i> الأيقونات والعناصر
+    <span class="nav-badge" id="badge-img-icons"></span>
+  </button>
+</aside>
+
+<!-- ══════ MAIN ══════ -->
+<main class="main">
+
+<!-- ── Overview ── -->
+<div class="panel active" id="panel-overview">
+  <div class="section-header">
+    <h2><span class="section-icon" style="background:var(--blue-g);color:var(--blue)"><i class="fas fa-home"></i></span> لوحة المحتوى</h2>
+    <p>إدارة شاملة لكل نصوص وصور وأنماط موقعك من مكان واحد</p>
+  </div>
+  <div class="info-box">
+    <span><i class="fas fa-info-circle" style="color:var(--blue);margin-left:6px"></i>
+    عدّل أي قسم من الشريط الجانبي، ثم اضغط <strong>حفظ الكل</strong> — التغييرات تُطبَّق فوراً على الموقع</span>
+    <a href="/index.html" target="_blank" class="btn btn-blue btn-sm">
+      <i class="fas fa-external-link-alt"></i> فتح الموقع
+    </a>
+  </div>
+  <div class="ov-grid" id="ovGrid"></div>
+  <div class="card">
+    <div class="card-h"><span class="card-title"><i class="fas fa-map"></i> خارطة الأقسام</span></div>
+    <div class="card-b" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px">
+    </div>
+  </div>
+</div>
+
+<!-- ── Style (Fonts & Colors) ── -->
+<div class="panel" id="panel-style">
+  <div class="section-header">
+    <h2><span class="section-icon" style="background:var(--orange-g);color:var(--orange)"><i class="fas fa-paint-brush"></i></span> الخطوط والألوان</h2>
+    <p>تحكم في مظهر النصوص على مستوى الموقع بالكامل</p>
+  </div>
+  <div class="card">
+    <div class="card-h"><span class="card-tag tag-style"><i class="fas fa-font"></i> خطوط</span><span class="card-title">خط نصوص الجسم العام</span></div>
+    <div class="card-b">
+      <div class="field">
+        <div class="field-label"><label>الخط المختار</label></div>
+        <select id="bodyFont" onchange="previewFont('bodyFont','bodyFontPrev')">
+          <option value="">— بدون تغيير (الخط الأصلي) —</option>
+          <optgroup label="خطوط إنجليزية">
+            <option>Montserrat</option><option>Plus Jakarta Sans</option>
+            <option>Open Sans</option><option>Oswald</option><option>Inter</option>
+            <option>Roboto</option><option>Lato</option><option>Poppins</option>
+            <option>Raleway</option><option>Nunito</option><option>DM Sans</option>
+            <option>Barlow</option><option>Outfit</option><option>Figtree</option>
+          </optgroup>
+          <optgroup label="خطوط عربية">
+            <option>Cairo</option><option>Tajawal</option>
+            <option>Noto Kufi Arabic</option><option>Almarai</option>
+            <option>IBM Plex Sans Arabic</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="font-preview-box" id="bodyFontPrev">The quick brown fox — مرحباً بكم في الموقع ⚡</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-h"><span class="card-tag tag-style"><i class="fas fa-heading"></i> خطوط</span><span class="card-title">خط العناوين الرئيسية</span></div>
+    <div class="card-b">
+      <div class="field">
+        <div class="field-label"><label>الخط المختار</label></div>
+        <select id="headingFont" onchange="previewFont('headingFont','headingFontPrev')">
+          <option value="">— بدون تغيير —</option>
+          <optgroup label="خطوط إنجليزية">
+            <option>Montserrat</option><option>Plus Jakarta Sans</option><option>Oswald</option>
+            <option>Inter</option><option>Roboto</option><option>Raleway</option>
+            <option>Poppins</option><option>Bebas Neue</option><option>Anton</option>
+            <option>Barlow Condensed</option><option>DM Serif Display</option><option>Outfit</option>
+          </optgroup>
+          <optgroup label="خطوط عربية">
+            <option>Cairo</option><option>Tajawal</option>
+            <option>Noto Kufi Arabic</option><option>Almarai</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="font-preview-box" id="headingFontPrev" style="font-size:22px;font-weight:800">Real Training Plans For Real Life</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-h"><span class="card-tag tag-style"><i class="fas fa-text-height"></i> حجم</span><span class="card-title">حجم الخط الأساسي</span></div>
+    <div class="card-b">
+      <div class="field">
+        <div class="field-label"><label>الحجم الأساسي (px)</label></div>
+        <div class="slider-wrap">
+          <input type="range" id="fontSize" min="12" max="22" value="16" step="1"
+            oninput="document.getElementById('fontSizeVal').textContent=this.value+'px'"/>
+          <div class="slider-val" id="fontSizeVal">16px</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-h"><span class="card-tag tag-style"><i class="fas fa-tint"></i> ألوان</span><span class="card-title">ألوان النصوص</span></div>
+    <div class="card-b">
+      <div class="field-row">
+        <div class="field">
+          <div class="field-label"><label>لون نصوص الجسم</label></div>
+          <div class="color-wrap">
+            <input type="color" id="bodyColor" value="#f1f5f9" oninput="document.getElementById('bodyColorHex').value=this.value"/>
+            <input class="color-hex" id="bodyColorHex" value="#f1f5f9" oninput="syncColor('bodyColorHex','bodyColor')"/>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label"><label>لون العناوين</label></div>
+          <div class="color-wrap">
+            <input type="color" id="headingColor" value="#ffffff" oninput="document.getElementById('headingColorHex').value=this.value"/>
+            <input class="color-hex" id="headingColorHex" value="#ffffff" oninput="syncColor('headingColorHex','headingColor')"/>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── HERO SECTION ── -->
+<div class="panel" id="panel-hero">
+  <div class="section-header">
+    <h2><span class="section-icon" style="background:var(--blue-g);color:var(--blue)"><i class="fas fa-star"></i></span> Hero — القسم الرئيسي</h2>
+    <p>العنوان الرئيسي وزر الدعوة للعمل في أعلى الصفحة</p>
+  </div>
+  <div class="card">
+    <div class="card-h"><span class="card-tag tag-text"><i class="fas fa-heading"></i> نص</span><span class="card-title">العنوان الرئيسي</span></div>
+    <div class="card-b">
+      <div id="hero-texts"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PRINCIPLES ── -->
+<div class="panel" id="panel-principles">
+  <div class="section-header">
+    <h2><span class="section-icon" style="background:var(--green-g);color:var(--green)"><i class="fas fa-list-ul"></i></span> المبادئ التدريبية</h2>
+    <p>قسم المبادئ الأساسية للتدريب والتغذية</p>
+  </div>
+  <div class="card">
+    <div class="card-h"><span class="card-tag tag-text"><i class="fas fa-paragraph"></i> نص</span><span class="card-title">عناوين ونصوص المبادئ</span></div>
+    <div class="card-b"><div id="principles-texts"></div></div>
+  </div>
+</div>
+
+<!-- ── PLANS ── -->
+<div class="panel" id="panel-plans">
+  <div class="section-header">
+    <h2><span class="section-icon" style="background:var(--orange-g);color:var(--orange)"><i class="fas fa-dumbbell"></i></span> الخطط التدريبية</h2>
+    <p>أسماء وأوصاف برامج التمرين المتاحة</p>
+  </div>
+  <div class="card">
+    <div class="card-h"><span class="card-tag tag-text"><i class="fas fa-paragraph"></i> نص</span><span class="card-title">الخطط وأوصافها</span></div>
+    <div class="card-b"><div id="plans-texts"></div></div>
+  </div>
+</div>
+
+<!-- ── FEATURES ── -->
+<div class="panel" id="panel-features">
+  <div class="section-header">
+    <h2><span class="section-icon" style="background:var(--purple-g);color:var(--purple)"><i class="fas fa-mobile-alt"></i></span> مميزات التطبيق</h2>
+    <p>وصف مميزات وإمكانيات تطبيق Morsia</p>
+  </div>
+  <div class="card">
+    <div class="card-h"><span class="card-tag tag-text"><i class="fas fa-paragraph"></i> نص</span><span class="card-title">العناوين والأوصاف</span></div>
+    <div class="card-b"><div id="features-texts"></div></div>
+  </div>
+</div>
+
+<!-- ── TESTIMONIALS ── -->
+<div class="panel" id="panel-testimonials">
+  <div class="section-header">
+    <h2><span class="section-icon" style="background:var(--green-g);color:var(--green)"><i class="fas fa-quote-right"></i></span> آراء المستخدمين</h2>
+    <p>تقييمات وآراء العملاء</p>
+  </div>
+  <div class="card">
+    <div class="card-h"><span class="card-tag tag-text"><i class="fas fa-comment"></i> نص</span><span class="card-title">التقييمات والآراء</span></div>
+    <div class="card-b"><div id="testimonials-texts"></div></div>
+  </div>
+</div>
+
+<!-- ── PRICING ── -->
+<div class="panel" id="panel-pricing">
+  <div class="section-header">
+    <h2><span class="section-icon" style="background:var(--orange-g);color:var(--orange)"><i class="fas fa-tag"></i></span> الأسعار والاشتراكات</h2>
+    <p>خطط الاشتراك والأسعار المعروضة</p>
+  </div>
+  <div class="card">
+    <div class="card-h"><span class="card-tag tag-text"><i class="fas fa-dollar-sign"></i> نص</span><span class="card-title">الأسعار والعروض</span></div>
+    <div class="card-b"><div id="pricing-texts"></div></div>
+  </div>
+</div>
+
+<!-- ── FAQ ── -->
+<div class="panel" id="panel-faq">
+  <div class="section-header">
+    <h2><span class="section-icon" style="background:var(--blue-g);color:var(--blue)"><i class="fas fa-question-circle"></i></span> الأسئلة الشائعة</h2>
+    <p>الأسئلة والأجوبة المتكررة</p>
+  </div>
+  <div class="card">
+    <div class="card-h"><span class="card-tag tag-text"><i class="fas fa-question"></i> نص</span><span class="card-title">الأسئلة والأجوبة</span></div>
+    <div class="card-b"><div id="faq-texts"></div></div>
+  </div>
+</div>
+
+<!-- IMAGE PANELS -->
+<div class="panel" id="panel-img-logos">
+  <div class="section-header">
+    <h2><span class="section-icon" style="background:var(--blue-g);color:var(--blue)"><i class="fas fa-trademark"></i></span> اللوغو والعلامة التجارية</h2>
+    <p>شعارات الموقع الرئيسية</p>
+  </div>
+  <div class="img-grid" id="grid-logos"></div>
+</div>
+
+<div class="panel" id="panel-img-hero-imgs">
+  <div class="section-header">
+    <h2><span class="section-icon" style="background:var(--blue-g);color:var(--blue)"><i class="fas fa-image"></i></span> صور قسم Hero</h2>
+    <p>الصور الرئيسية والخلفيات الكبيرة</p>
+  </div>
+  <div class="img-grid" id="grid-hero-imgs"></div>
+</div>
+
+<div class="panel" id="panel-img-media">
+  <div class="section-header">
+    <h2><span class="section-icon" style="background:var(--purple-g);color:var(--purple)"><i class="fas fa-newspaper"></i></span> شعارات وسائل الإعلام</h2>
+    <p>شعارات الصحف والمجلات المذكورة في الموقع</p>
+  </div>
+  <div class="img-grid" id="grid-media"></div>
+</div>
+
+<div class="panel" id="panel-img-app">
+  <div class="section-header">
+    <h2><span class="section-icon" style="background:var(--green-g);color:var(--green)"><i class="fas fa-mobile"></i></span> لقطات وصور التطبيق</h2>
+    <p>Screenshots وصور واجهة التطبيق</p>
+  </div>
+  <div class="img-grid" id="grid-app"></div>
+</div>
+
+<div class="panel" id="panel-img-plans-imgs">
+  <div class="section-header">
+    <h2><span class="section-icon" style="background:var(--orange-g);color:var(--orange)"><i class="fas fa-images"></i></span> صور الخطط التدريبية</h2>
+    <p>صور برامج التمرين المتاحة</p>
+  </div>
+  <div class="img-grid" id="grid-plans-imgs"></div>
+</div>
+
+<div class="panel" id="panel-img-transforms">
+  <div class="section-header">
+    <h2><span class="section-icon" style="background:var(--green-g);color:var(--green)"><i class="fas fa-user-check"></i></span> صور التحولات الجسدية</h2>
+    <p>صور قبل وبعد للمستخدمين</p>
+  </div>
+  <div class="img-grid" id="grid-transforms"></div>
+</div>
+
+<div class="panel" id="panel-img-icons">
+  <div class="section-header">
+    <h2><span class="section-icon" style="background:var(--red-g);color:var(--red)"><i class="fas fa-shapes"></i></span> الأيقونات والعناصر الرسومية</h2>
+    <p>الأيقونات والعناصر الصغيرة المستخدمة في الموقع</p>
+  </div>
+  <div class="img-grid" id="grid-icons"></div>
+</div>
+
+</main>
+</div><!-- end layout -->
+
+<!-- ══════ LOGIN OVERLAY ══════ -->
+<div id="loginOverlay">
+  <div class="login-box">
+    <div class="login-icon"><i class="fas fa-shield-halved"></i></div>
+    <div class="login-title">لوحة الإدارة</div>
+    <div class="login-sub">أدخل كود الدخول للمتابعة</div>
+    <div class="pin-row" id="pinRow">
+      <input class="pin-cell" type="password" maxlength="1" inputmode="numeric" pattern="[0-9]"/>
+      <input class="pin-cell" type="password" maxlength="1" inputmode="numeric" pattern="[0-9]"/>
+      <input class="pin-cell" type="password" maxlength="1" inputmode="numeric" pattern="[0-9]"/>
+      <input class="pin-cell" type="password" maxlength="1" inputmode="numeric" pattern="[0-9]"/>
+    </div>
+    <div class="login-hint" id="loginHint">أدخل الكود المكون من 4 أرقام</div>
+    <div class="login-attempts" id="loginAttempts"></div>
+  </div>
+  <div style="margin-top:16px;font-size:11px;color:var(--muted)">
+    <i class="fas fa-lock" style="margin-left:4px"></i>
+    Morsia CMS — نظام إدارة المحتوى
+  </div>
+</div>
+
+<!-- ══════ CHANGE PASSWORD MODAL ══════ -->
+<div id="passModal">
+  <div class="pass-box">
+    <h3><i class="fas fa-key" style="color:var(--orange)"></i> تغيير كود الدخول</h3>
+    <div class="pass-field">
+      <label>الكود الحالي</label>
+      <input class="pass-input" type="password" id="oldPass" placeholder="••••" maxlength="4" inputmode="numeric"/>
+    </div>
+    <div class="pass-field">
+      <label>الكود الجديد</label>
+      <input class="pass-input" type="password" id="newPass" placeholder="••••" maxlength="4" inputmode="numeric"/>
+    </div>
+    <div class="pass-field">
+      <label>تأكيد الكود الجديد</label>
+      <input class="pass-input" type="password" id="newPass2" placeholder="••••" maxlength="4" inputmode="numeric"/>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button class="btn btn-green" style="flex:1" onclick="changePass()"><i class="fas fa-save"></i> حفظ الكود</button>
+      <button class="btn btn-ghost" onclick="closePassModal()"><i class="fas fa-times"></i> إلغاء</button>
+    </div>
+    <div id="passMsg" style="margin-top:10px;font-size:12px;min-height:16px;text-align:center"></div>
+  </div>
+</div>
+
+<div id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg">تم</span></div>
+<input type="file" id="fileInput" accept="image/*" onchange="onFile(event)"/>
+
+<script>
+/* ════════════════════════════════════════════
+   AUTH SYSTEM
+════════════════════════════════════════════ */
+const AUTH_KEY  = 'cms_pin';
+const AUTH_SESS = 'cms_auth';
+const DEFAULT_PIN = '1234';
+
+function getPin()  { return localStorage.getItem(AUTH_KEY) || DEFAULT_PIN; }
+function isAuthed(){ return sessionStorage.getItem(AUTH_SESS) === 'ok'; }
+function setAuthed(){ sessionStorage.setItem(AUTH_SESS, 'ok'); }
+
+/* Setup PIN inputs — auto-advance & delete */
+function setupPinInputs() {
+  const cells = document.querySelectorAll('.pin-cell');
+  let attempts = 0;
+
+  cells.forEach((cell, i) => {
+    cell.addEventListener('keydown', e => {
+      if (e.key === 'Backspace') {
+        cell.value = '';
+        cell.classList.remove('filled');
+        if (i > 0) cells[i-1].focus();
+        e.preventDefault();
+      }
+    });
+    cell.addEventListener('input', () => {
+      const v = cell.value.replace(/\D/g,'');
+      cell.value = v ? v[0] : '';
+      if (cell.value) {
+        cell.classList.add('filled');
+        if (i < cells.length - 1) cells[i+1].focus();
+        else checkPin(cells, () => { attempts++; });
+      } else {
+        cell.classList.remove('filled');
+      }
+    });
+    cell.addEventListener('paste', e => {
+      e.preventDefault();
+      const pasted = (e.clipboardData||window.clipboardData).getData('text').replace(/\D/g,'').substring(0,4);
+      pasted.split('').forEach((ch, j) => {
+        if (cells[j]) { cells[j].value = ch; cells[j].classList.add('filled'); }
+      });
+      if (pasted.length === 4) checkPin(cells, () => { attempts++; });
+    });
+  });
+}
+
+function checkPin(cells, onFail) {
+  const entered = Array.from(cells).map(c => c.value).join('');
+  if (entered === getPin()) {
+    document.getElementById('loginHint').textContent = '✓ كود صحيح — جاري الدخول...';
+    document.getElementById('loginHint').className = 'login-hint ok';
+    cells.forEach(c => { c.classList.remove('error'); c.classList.add('filled'); });
+    setAuthed();
+    setTimeout(() => document.getElementById('loginOverlay').classList.add('hidden'), 500);
+  } else {
+    cells.forEach(c => { c.value=''; c.classList.add('error'); c.classList.remove('filled'); });
+    const remaining = 5 - (parseInt(sessionStorage.getItem('cms_fails')||'0') + 1);
+    sessionStorage.setItem('cms_fails', 5 - remaining);
+    document.getElementById('loginHint').textContent = 'كود خاطئ — حاول مجدداً';
+    document.getElementById('loginHint').className = 'login-hint err';
+    if (remaining <= 0) {
+      document.getElementById('loginHint').textContent = 'تم تجميد الدخول — حاول بعد قليل';
+      cells.forEach(c => c.disabled = true);
+      setTimeout(() => { cells.forEach(c => { c.disabled=false; c.classList.remove('error'); }); sessionStorage.removeItem('cms_fails'); document.getElementById('loginHint').textContent='أدخل الكود المكون من 4 أرقام'; document.getElementById('loginHint').className='login-hint'; }, 30000);
+    } else {
+      document.getElementById('loginAttempts').textContent = `${remaining} محاولات متبقية`;
+      setTimeout(() => { cells.forEach(c => c.classList.remove('error')); cells[0].focus(); }, 800);
+    }
+    if (onFail) onFail();
+  }
+}
+
+function openPassModal()  { document.getElementById('passModal').classList.add('open'); document.getElementById('oldPass').focus(); }
+function closePassModal() { document.getElementById('passModal').classList.remove('open'); ['oldPass','newPass','newPass2'].forEach(id=>document.getElementById(id).value=''); document.getElementById('passMsg').textContent=''; }
+
+function changePass() {
+  const old  = document.getElementById('oldPass').value.trim();
+  const np   = document.getElementById('newPass').value.trim();
+  const np2  = document.getElementById('newPass2').value.trim();
+  const msg  = document.getElementById('passMsg');
+  if (old !== getPin())            { msg.style.color='var(--red)';   msg.textContent='❌ الكود الحالي غير صحيح'; return; }
+  if (!/^\d{4}$/.test(np))        { msg.style.color='var(--red)';   msg.textContent='❌ الكود الجديد يجب أن يكون 4 أرقام'; return; }
+  if (np !== np2)                  { msg.style.color='var(--red)';   msg.textContent='❌ الكودان الجديدان غير متطابقين'; return; }
+  localStorage.setItem(AUTH_KEY, np);
+  msg.style.color='var(--green)'; msg.textContent='✓ تم تغيير الكود بنجاح';
+  setTimeout(closePassModal, 1200);
+  toast('تم تغيير كود الدخول بنجاح', 's');
+}
+
+/* ════════════════════════════════════════════
+   DATA DEFINITIONS
+════════════════════════════════════════════ */
+const KEY = 'siteCustomizer';
+let S = {images:{}, texts:{}, bodyFont:'', headingFont:'', fontSize:16, bodyColor:'', headingColor:''};
+let dirty = 0;
+let fileTarget = null;
+const BASE = 'https://cdn.prod.website-files.com/66686d382cee1ce1c9732fbb/';
+const loadedFonts = new Set();
+
+/* ─── SECTION TEXT DATA ─── */
+const SECTION_TEXTS = {
+  hero: {
+    label: 'Hero — القسم الرئيسي',
+    items: [
+      { id:'hero-1',  tag:'H1', label:'العنوان الرئيسي (سطر 1)', orig:'Real Training Plans' },
+      { id:'hero-2',  tag:'H1', label:'العنوان الرئيسي (سطر 2)', orig:'Real Life' },
+      { id:'hero-3',  tag:'H1', label:'جملة البداية القوية', orig:"Start Your Journey Today With the World's #1 Fitness App" },
+      { id:'hero-4',  tag:'P',  label:'الوصف تحت العنوان', orig:'Structured programmes to transform your physique that you can actually stick to.' },
+      { id:'hero-5',  tag:'H1', label:'نص زر CTA الرئيسي', orig:'GET STARTED' },
+      { id:'hero-6',  tag:'H1', label:'نص اقتراح الكويز', orig:'Stop wasting time in the gym – take our quick quiz to uncover your perfect workout plan!' },
+      { id:'hero-7',  tag:'H1', label:'نص زر الكويز', orig:'START THE QUIZ' },
+      { id:'hero-8',  tag:'H1', label:'نص الشريط الإعلاني', orig:'Our biggest ever sale is now live - Save up to 50%!' },
+      { id:'hero-9',  tag:'H1', label:'اسم الموقع في الشريط', orig:'MORSIA APP' },
+    ]
+  },
+  principles: {
+    label: 'المبادئ التدريبية',
+    items: [
+      { id:'pr-1',  tag:'H2', label:'العنوان الرئيسي للقسم', orig:"Getting in the best shape of your life, doesn't mean sacrificing your actual life" },
+      { id:'pr-2',  tag:'H2', label:'المقدمة', orig:"Over 15 years, I have learned that all it takes is just a few simple principles, and I'm about to give them to you completely free…" },
+      { id:'pr-3',  tag:'H1', label:'مبدأ 1 — العنوان', orig:'Prioritise Consistency & Sustainability' },
+      { id:'pr-4',  tag:'P',  label:'مبدأ 1 — الوصف', orig:'Nothing beats consistency. 60 minutes, 3 times a week, will take you a lot further than burning yourself out after a month of training everyday. The key to long-term success, is following a plan you can (and actually want to) stick to.' },
+      { id:'pr-5',  tag:'H1', label:'مبدأ 2 — العنوان', orig:'Smart Food Choices' },
+      { id:'pr-6',  tag:'H1', label:'مبدأ 3 — العنوان', orig:'Progressive Overload' },
+      { id:'pr-7',  tag:'P',  label:'مبدأ 3 — الوصف', orig:"If you're not consistently making your training harder over time, long-term change won't happen." },
+      { id:'pr-8',  tag:'H1', label:'مبدأ 4 — العنوان', orig:'Track Your Training' },
+      { id:'pr-9',  tag:'P',  label:'مبدأ 4 — الوصف', orig:"If you don't track your reps, sets & weights, you won't know what you did last session and you can't progressively overload." },
+      { id:'pr-10', tag:'H1', label:'مبدأ 5 — العنوان', orig:"Don't Put a Timeline on Progress" },
+      { id:'pr-11', tag:'P',  label:'مبدأ 5 — الوصف', orig:"Assigning an end date to your goals implies that after that date is over, you'll revert back to your previous habits. Training & eating the right way should be something you do forever, not a short-term fix." },
+      { id:'pr-12', tag:'H1', label:'مبدأ 6 — العنوان', orig:'Set Small, Achievable Goals' },
+      { id:'pr-13', tag:'P',  label:'مبدأ 6 — الوصف', orig:'Losing 30kg is daunting, but losing 1kg is easy. Then just do it again.' },
+      { id:'pr-14', tag:'P',  label:'الخلاصة والدعوة للتطبيق', orig:"Now, you can do all of the above and get in amazing shape by using the internet & notes on your phone. But… the Morsia App is specifically designed to make every one of these core principles a million times easier." },
+    ]
+  },
+  plans: {
+    label: 'الخطط التدريبية',
+    items: [
+      { id:'pl-1',  tag:'H1', label:'عنوان قسم الخطط', orig:'No boring chatGPT generated plans, just our brains in your hands' },
+      { id:'pl-2',  tag:'H2', label:'خطة 1 — الاسم', orig:'Summer Shred' },
+      { id:'pl-3',  tag:'P',  label:'خطة 1 — الوصف', orig:'Focused on bodybuilding movements along with HIIT & LISS cardio workouts, this plan is designed to help you lose as much fat as possible whilst retaining or building muscle mass' },
+      { id:'pl-4',  tag:'H2', label:'خطة 2 — الاسم', orig:'Lean Body Plan' },
+      { id:'pl-5',  tag:'P',  label:'خطة 2 — الوصف', orig:'Gain strength and lose fat whilst retaining muscle mass. This plan utilises an upper/lower split, prioritising your quads, glutes and hamstrings to help you achieve a strong yet lean physique.' },
+      { id:'pl-6',  tag:'H2', label:'خطة 3 — الاسم', orig:'Build' },
+      { id:'pl-7',  tag:'P',  label:'خطة 3 — الوصف', orig:'Build muscle with the ultimate Hypertrophy plan. A push, pull, legs split, with a focus on higher rep ranges and increased volume this plan is specifically designed to help you gain size.' },
+      { id:'pl-8',  tag:'H2', label:'خطة 4 — الاسم', orig:'Physique Unleashed' },
+      { id:'pl-9',  tag:'P',  label:'خطة 4 — الوصف', orig:'A high volume, push, pull, legs approach, supported with both high intensity and steady state cardio, this plan will help you lose fat and build muscle mass to build your ultimate physique.' },
+      { id:'pl-10', tag:'H2', label:'خطة 5 — الاسم', orig:'Sculpt at home' },
+      { id:'pl-11', tag:'P',  label:'خطة 5 — الوصف', orig:'Designed to help you build muscle & tone up using only a small set of dumbbells & a resistance band, this plan utilises a hypertrophy training style to help you build muscle and sculpt your dream body.' },
+      { id:'pl-12', tag:'H2', label:'خطة 6 — الاسم', orig:'Get Jacked' },
+      { id:'pl-13', tag:'P',  label:'خطة 6 — الوصف', orig:'Pack on muscle mass and get absolutely jacked with a plan focussed on hypertrophic rep ranges and utilising a push, pull, legs split.' },
+      { id:'pl-14', tag:'P',  label:'وصف عام للخطط', orig:"Unlike any other fitness app in the world, Morsia App is the single most comprehensive training and diet platform on the market. The plans you'll find inside the app have transformed 1,000's of lives, getting individuals just like you in their best ever shape." },
+    ]
+  },
+  features: {
+    label: 'مميزات التطبيق',
+    items: [
+      { id:'ft-1', tag:'H1', label:'عنوان قسم المميزات', orig:'Advanced features designed to elevate workouts and maximise results' },
+      { id:'ft-2', tag:'H2', label:'ميزة 1 — العنوان', orig:'Structured Training Plans' },
+      { id:'ft-3', tag:'P',  label:'ميزة 1 — الوصف', orig:'Follow expert-designed workouts with step-by-step instructions, adaptable to any ability or equipment, and train with confidence with plans built upon proven methods and training principles that drive real progress.' },
+      { id:'ft-4', tag:'H2', label:'ميزة 2 — العنوان', orig:'Smarter Workout Tracking' },
+      { id:'ft-5', tag:'P',  label:'ميزة 2 — الوصف', orig:"Make training and progression easy with real-time, in-workout tracking. Log every rep and every set to monitor your performance and stay motivated as you see your training data build over time and know exactly where you're improving." },
+      { id:'ft-6', tag:'H2', label:'ميزة 3 — العنوان', orig:'Your Progress, Visualised' },
+      { id:'ft-7', tag:'P',  label:'ميزة 3 — الوصف', orig:'Track PBs, store progress photos, and review your entire workout history in one place. See tangible proof of your hard work and watch your development unfold.' },
+      { id:'ft-8', tag:'H2', label:'ميزة 4 — العنوان', orig:'Personalised Nutrition Plans' },
+      { id:'ft-9', tag:'P',  label:'ميزة 4 — الوصف', orig:'Remove the guesswork with a bespoke meal plan based on your goals and measurements. Our algorithm will put you on the perfect diet plan, with a detailed macro breakdown and accompanying meal plan to ensure you stay on track and fuel your progress the right way.' },
+      { id:'ft-10',tag:'H2', label:'ميزة 5 — العنوان', orig:'Expert Knowledge Hub' },
+      { id:'ft-11',tag:'P',  label:'ميزة 5 — الوصف', orig:'Tap into decades of training and nutrition expertise from Matt himself. Learn the "why" behind your plan and get insider tips to train smarter, eat better, and achieve more.' },
+      { id:'ft-12',tag:'H1', label:'عنوان قسم الإنجازات', orig:'Join over 200,000 people who have already transformed their lives' },
+      { id:'ft-13',tag:'H1', label:'عنوان CTA المميزات', orig:'Our features are world-class, to make your training seamless' },
+    ]
+  },
+  testimonials: {
+    label: 'آراء المستخدمين',
+    items: [
+      { id:'ts-1', tag:'H1', label:'عنوان قسم الآراء', orig:"But don't just take our word for it..." },
+      { id:'ts-2', tag:'P',  label:'تقييم 1 — النص', orig:"The app has been amazing! I had no confidence lifting weights before. The app pushed me out of my comfort zone to try new excercises. It built my confidence, strength and I'm looking forward to building on what I have achieved to date." },
+      { id:'ts-3', tag:'P',  label:'تقييم 2 — النص', orig:'This was my first time using the Morsia App. It has completely changed the way I train, eat and interact with others in the Morsia community. In 9 weeks and at 44 years old I\'m lifting heavier, feeling fitter and stronger than I have in my life.\u00a0' },
+      { id:'ts-4', tag:'P',  label:'اسم العميل 1', orig:'Steven Alexander' },
+      { id:'ts-5', tag:'P',  label:'نص تطبيق الحكمة', orig:'The #1 strength training app from Matt Morsia' },
+    ]
+  },
+  pricing: {
+    label: 'الأسعار والاشتراكات',
+    items: [
+      { id:'pr-1', tag:'H1', label:'عنوان قسم الأسعار', orig:"Looking to get really serious about your fitness? Go Premium." },
+      { id:'pr-2', tag:'H1', label:'عنوان CTA الأسعار', orig:"If you're serious about results, you know what to do" },
+      { id:'pr-3', tag:'H3', label:'السعر الشهري (سنوي)', orig:'£10.00' },
+      { id:'pr-4', tag:'H3', label:'السعر الشهري (ربع سنوي)', orig:'£11.66' },
+      { id:'pr-5', tag:'H3', label:'السعر الشهري', orig:'£14.99' },
+      { id:'pr-6', tag:'P',  label:'فترة الفاتورة (سنوي)', orig:'Billed every year' },
+      { id:'pr-7', tag:'P',  label:'فترة الفاتورة (ربع سنوي)', orig:'Billed every 3 months' },
+      { id:'pr-8', tag:'P',  label:'فترة الفاتورة (شهري)', orig:'Billed every month' },
+      { id:'pr-9', tag:'P',  label:'نص العرض الصيفي', orig:'Kickstart your fitness journey with Morsia App this summer' },
+      { id:'pr-10',tag:'P',  label:'نص التوفير', orig:'Save up to 40% Today' },
+      { id:'pr-11',tag:'H2', label:'نص التوفير الكبير', orig:'Save 50%' },
+    ]
+  },
+  faq: {
+    label: 'الأسئلة الشائعة',
+    items: [
+      { id:'fq-1', tag:'H1', label:'عنوان قسم الأسئلة', orig:'Frequently asked questions' },
+      { id:'fq-2', tag:'H3', label:'سؤال 1', orig:'Does the app work everywhere' },
+      { id:'fq-3', tag:'H3', label:'سؤال 2', orig:'Will I be given a nutrition plan to follow?' },
+      { id:'fq-4', tag:'H3', label:'سؤال 3', orig:'How can I monitor my progress?' },
+      { id:'fq-5', tag:'H3', label:'سؤال 4', orig:"I'm new to the gym, is this for me?" },
+      { id:'fq-6', tag:'H1', label:'CTA نهاية الصفحة', orig:'Want to join?' },
+    ]
+  }
+};
+
+/* ─── IMAGE DATA (all 61 images) ─── */
+const IMG_DATA = {
+  logos: [
+    { key:'6668712d8ed68a3763b6ab0b_logo2_140x.png',     name:'اللوغو الرئيسي' },
+    { key:'667e73681f35702defad7c91_morsia%20logo.png',  name:'لوغو Morsia' },
+    { key:'6687c825e714dff70560551f_Vector.svg',         name:'أيقونة Vector' },
+  ],
+  'hero-imgs': [
+    { key:'6908d80307c1b5fef0ec0076_Group%203879.avif',      name:'الصورة الرئيسية الكبيرة' },
+    { key:'6888c8ea5f39476b22b3c2c4_image%20(5)%20(1).avif', name:'صورة الهيرو الثانوية' },
+    { key:'6926e51ff166762298dcba6d_image%20(4).webp',       name:'صورة الشخص' },
+    { key:'686d2c07ab407dc2da2307b3_Rectangle%203331.png',   name:'مستطيل الخلفية' },
+    { key:'6929d151dd8bbe2fbf0296f3_V1.avif',               name:'صورة V1 (أ)' },
+    { key:'6929d1f527c2f4010d1fc48c_V1.avif',               name:'صورة V1 (ب)' },
+  ],
+  media: [
+    { key:"68a34965a1ffe0917330793f_men%27s%20health%20logo.png", name:"Men's Health" },
+    { key:'68a34965a1ffe09173307944_medium%20logo.webp',          name:'Medium' },
+    { key:'68a34965a1ffe0917330794d_vice%20logo.webp',            name:'Vice' },
+    { key:'68a34965a1ffe09173307953_cnbc-logo.svg',               name:'CNBC' },
+    { key:'687520baed53f443054180b1_seen1.svg',                   name:'Seen 1' },
+    { key:'687520baed53f443054180b2_seen4.svg',                   name:'Seen 4' },
+    { key:'687520baed53f443054180b3_seen5.svg',                   name:'Seen 5' },
+    { key:'687520baed53f443054180b4_Group%20(2).svg',             name:'Group Logo' },
+    { key:'687520baed53f443054180b5_daily-mail%201.svg',          name:'Daily Mail' },
+    { key:'687520baed53f443054180b8_independent-logo.png',        name:'The Independent' },
+    { key:'68a435694b4c5b6849361070_featured%20(6).svg',          name:'Featured 6' },
+    { key:'68a43569eb67f1419c8defbf_featured%20(8).svg',          name:'Featured 8' },
+    { key:'68a435b03fc6c140cf3cd7c4_featured%20(9).svg',          name:'Featured 9' },
+    { key:'689c36b8311d23d4f82696d2_featured%20(5).svg',          name:'Featured 5' },
+  ],
+  app: [
+    { key:'68b091a356616779d2e7f7c2_Frame%2039979.avif', name:'لقطة شاشة 1' },
+    { key:'68b092434c079b1c300774d1_Frame%2039982.avif', name:'لقطة شاشة 2' },
+    { key:'68b092703a508fab3f6219e1_Frame%2039980.avif', name:'لقطة شاشة 3' },
+    { key:'68b0928d86bda44f2df7abc3_Frame%2039984.avif', name:'لقطة شاشة 4' },
+    { key:'68b092a5aae619b4c6c7dd00_Frame%2039981.avif', name:'لقطة شاشة 5' },
+    { key:'686e00d44087a14eefc46514_image%2015%20(4).png',name:'صورة التطبيق 1' },
+    { key:'686e034e373b2249577e2546_image%20(4).png',    name:'صورة التطبيق 2' },
+    { key:'686e037b8cc6d0bd494e3d56_image%2016.avif',    name:'صورة التطبيق 3' },
+    { key:'686e03afae6eda42c1f22509_image%2014.avif',    name:'صورة التطبيق 4' },
+    { key:'686e0450b7798e3fd720f638_image%20127.avif',   name:'صورة التطبيق 5' },
+  ],
+  'plans-imgs': [
+    { key:'6880cfc09f88c981947362f4_Get%20Jacked_v2%20(1).png',              name:'Get Jacked' },
+    { key:'68a34965a1ffe09173307954_KB_High_T_Fat_Loss_Version_1_Updated_4.webp', name:'Fat Loss Plan 1' },
+    { key:'68a34965a1ffe09173307955_KB_High_T_Fat_Loss_Version_1_Updated_2.webp', name:'Fat Loss Plan 2' },
+    { key:'67f7cffff34ebf41e293e3b6_676084564d6219c9a952b018_NY%20Challenge.webp', name:'NY Challenge' },
+    { key:'6925ac03baa778ca95f1942b_Frame%2039990.svg',                      name:'Frame 39990' },
+    { key:'67e59cc8bd2b967ae333d9e9_Frame%2039993.svg',                      name:'Frame 39993' },
+  ],
+  transforms: [
+    { key:'689c3f72fd77f0f3a93e0760_Frame%2039994.jpg',                    name:'تحول 1' },
+    { key:'689c3f73311d23d4f82921b7_Frame%2039993.jpg',                    name:'تحول 2' },
+    { key:'689c3f7357c7fcaf821e5229_Frame%2039992.jpg',                    name:'تحول 3' },
+    { key:'689c3f73d41c5a61336e0ec7_Frame%2039991.jpg',                    name:'تحول 4' },
+    { key:'689c3f7212dee7f6f99259d5_Group%20400045.jpg',                   name:'تحول 5' },
+    { key:'689c3c0a4173db6fc4857269_Group%20400044%20(1).jpg',             name:'تحول 6' },
+    { key:'6880ceeb42e3ae80cd2a5da7_46895b4f-7185-4419-b421-ed20ad5a1396.avif', name:'تحول 7' },
+    { key:'6880ceeb541556e1523e23a3_007adc81-26bc-4bd3-8bc2-d9790d007b65.jpeg', name:'تحول 8' },
+    { key:'6880ceeb63f6d69fa2d3f907_GQA4aYCw%20(1).png',                   name:'تحول 9' },
+    { key:'6880ceebd2417c3604e5beb6_b2f91923-6054-4f6d-9efc-aff071c7860c.jpg', name:'تحول 10' },
+    { key:'68906ec23cdbaadbf35fcb2f_6880ceeb541556e1523e23a3_007adc81-26bc-4bd3-8bc2-d9790d007b65.jpeg',
+      name:'تحول 11', base:'https://cdn.prod.website-files.com/68906e0d6b940306c5aa3d8f/' },
+  ],
+  icons: [
+    { key:'68a84974391054ea11ac47c4_Group%201171275042.png', name:'Group 1171275042' },
+    { key:'68a849e118e0b8b8a6a300f8_Path%2028483.png',       name:'Path 28483' },
+    { key:'6891eda33076282fa7b961e2_68260d1bb803dc430270299d_check%20(1).svg', name:'أيقونة صح ✓' },
+    { key:'686df9c846317df7e87e7e49_asset%2012.svg',         name:'Asset 12' },
+    { key:'686df9c846317df7e87e7e4b_asset%209.png',          name:'Asset 9' },
+    { key:'686df9c846317df7e87e7e4e_asset%208.png',          name:'Asset 8' },
+    { key:'686df9c846317df7e87e7e51_asset%2011.png',         name:'Asset 11' },
+    { key:'686df9c846317df7e87e7e53_left.svg',               name:'سهم يسار' },
+    { key:'686df9c846317df7e87e7e54_right.svg',              name:'سهم يمين' },
+    { key:'686c0f2b349ec9cef2b5633b_Vector%20(4).svg',       name:'Vector 4' },
+    { key:'6784df4cf4ef1ed8d480a7e3_rating-star.svg',        name:'نجمة التقييم',
+      base:'https://cdn.prod.website-files.com/6784df4cf4ef1ed8d480a6ac/' },
+  ]
+};
+
+/* ════════════════════════════════════════════
+   SIDEBAR DRAWER (mobile)
+════════════════════════════════════════════ */
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const bd = document.getElementById('sidebarBackdrop');
+  const ic = document.getElementById('hamIcon');
+  const open = sb.classList.toggle('open');
+  bd.classList.toggle('open', open);
+  ic.className = open ? 'fas fa-times' : 'fas fa-bars';
+  document.body.style.overflow = open ? 'hidden' : '';
+}
+function closeSidebar() {
+  const sb = document.getElementById('sidebar');
+  const bd = document.getElementById('sidebarBackdrop');
+  sb.classList.remove('open');
+  bd.classList.remove('open');
+  document.getElementById('hamIcon').className = 'fas fa-bars';
+  document.body.style.overflow = '';
+}
+
+/* ════════════════════════════════════════════
+   STORAGE
+════════════════════════════════════════════ */
+function loadS() {
+  try { const d = JSON.parse(localStorage.getItem(KEY)||'{}');
+    S = { images:{}, texts:{}, bodyFont:'', headingFont:'', fontSize:16, bodyColor:'', headingColor:'', ...d };
+  } catch { S = {images:{}, texts:{}, bodyFont:'', headingFont:'', fontSize:16, bodyColor:'', headingColor:''}; }
+}
+
+/* ════════════════════════════════════════════
+   NAV
+════════════════════════════════════════════ */
+function go(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  const p = document.getElementById('panel-' + id);
+  if (p) p.classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'overview') renderOverview();
+  if (window.innerWidth <= 768) closeSidebar();
+}
+
+/* ════════════════════════════════════════════
+   OVERVIEW
+════════════════════════════════════════════ */
+function renderOverview() {
+  const imgCount = Object.keys(S.images).length;
+  const txtCount = Object.keys(S.texts).length;
+  const fontChanged = [S.bodyFont, S.headingFont].filter(Boolean).length;
+  const total = imgCount + txtCount + fontChanged;
+  const sections = Object.keys(SECTION_TEXTS);
+  document.getElementById('ovGrid').innerHTML = [
+    { icon:'fas fa-image',   val: imgCount, label:'صور مُستبدَلة', color:'var(--purple)' },
+    { icon:'fas fa-font',    val: txtCount, label:'نصوص مُعدَّلة', color:'var(--green)' },
+    { icon:'fas fa-paint-brush', val: fontChanged, label:'خطوط مُغيَّرة', color:'var(--orange)' },
+    { icon:'fas fa-edit',    val: total,    label:'إجمالي التعديلات', color:'var(--blue)' },
+  ].map(c => `
+    <div class="ov-card">
+      <div class="ov-card-icon"><i class="${c.icon}" style="color:${c.color}"></i></div>
+      <div class="ov-card-val" style="color:${c.color}">${c.val}</div>
+      <div class="ov-card-label">${c.label}</div>
+    </div>`).join('');
+}
+
+/* ════════════════════════════════════════════
+   TEXT SECTIONS
+════════════════════════════════════════════ */
+function buildTextSection(sectionKey, containerId) {
+  const section = SECTION_TEXTS[sectionKey];
+  if (!section) return;
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = section.items.map(item => {
+    const val = S.texts[item.orig] || '';
+    const isLong = item.orig.length > 80;
+    const tagColor = item.tag.startsWith('H') ? 'var(--blue)' : 'var(--green)';
+    return `
+    <div class="field" id="tfield-${item.id}">
+      <div class="field-label">
+        <label style="display:flex;align-items:center;gap:6px;">
+          <span style="background:${tagColor}22;color:${tagColor};font-size:9px;padding:2px 6px;border-radius:4px;font-weight:800">${item.tag}</span>
+          ${item.label}
+        </label>
+        <span class="field-orig" title="${item.orig}" onclick="fillOrig('${item.id}',this)">${item.orig.substring(0,40)}${item.orig.length>40?'…':''}</span>
+      </div>
+      ${isLong
+        ? `<textarea id="tinp-${item.id}" data-orig="${encodeURIComponent(item.orig)}"
+             placeholder="${item.orig.substring(0,60)}…"
+             oninput="onTextChange(this,'${item.id}')">${val}</textarea>`
+        : `<input type="text" id="tinp-${item.id}" data-orig="${encodeURIComponent(item.orig)}"
+             placeholder="${item.orig}" value="${val}"
+             oninput="onTextChange(this,'${item.id}')"/>`
+      }
+    </div>`;
+  }).join('');
+}
+
+function fillOrig(id, span) {
+  const inp = document.getElementById('tinp-' + id);
+  if (inp) { inp.value = inp.tagName==='TEXTAREA' ? decodeURIComponent(inp.dataset.orig) : inp.placeholder; inp.dispatchEvent(new Event('input')); }
+}
+
+function onTextChange(inp, id) {
+  const orig = decodeURIComponent(inp.dataset.orig);
+  const val = inp.value.trim();
+  if (val && val !== orig) {
+    S.texts[orig] = val;
+    inp.classList.add('input-changed');
+  } else {
+    delete S.texts[orig];
+    inp.classList.remove('input-changed');
+  }
+  markDirty();
+  updateBadge(getBadgeForField(id));
+}
+
+function getBadgeForField(id) {
+  const prefix = id.split('-')[0];
+  const map = { hero:'hero', pr:'principles', pl:'plans', ft:'features', ts:'testimonials', fq:'faq' };
+  return map[prefix] || '';
+}
+
+/* ════════════════════════════════════════════
+   IMAGE GRIDS
+════════════════════════════════════════════ */
+function buildImgGrid(catKey, gridId) {
+  const items = IMG_DATA[catKey];
+  const el = document.getElementById(gridId);
+  if (!el || !items) return;
+  el.innerHTML = items.map((img, i) => {
+    const base = img.base || BASE;
+    const origUrl = base + img.key;
+    const savedUrl = S.images[img.key] || '';
+    const dispUrl = savedUrl || origUrl;
+    const changed = savedUrl ? 'changed' : '';
+    return `
+    <div class="img-uploader ${changed}" id="iup-${catKey}-${i}">
+      <div class="img-up-info">
+        <div class="img-up-label">${catKey}</div>
+        <div class="img-up-name">${img.name}</div>
+      </div>
+      <div class="img-thumb" onclick="triggerUpload('${catKey}',${i},'${img.key}')">
+        <img src="${dispUrl}" alt="${img.name}" id="ithumb-${catKey}-${i}"
+          loading="lazy" onerror="this.style.opacity='.15'"/>
+        <div class="img-thumb-overlay"><i class="fas fa-upload"></i> استبدال</div>
+      </div>
+      <div class="img-up-bottom">
+        <input class="img-url-inp" type="url" id="iurl-${catKey}-${i}"
+          data-key="${img.key}" data-cat="${catKey}" data-idx="${i}"
+          placeholder="https://رابط الصورة الجديدة..."
+          value="${savedUrl}"
+          oninput="onImgUrl(this,'${catKey}',${i},'${img.key}')"/>
+        <div class="img-btns">
+          <button class="btn btn-ghost btn-xs" onclick="triggerUpload('${catKey}',${i},'${img.key}')">
+            <i class="fas fa-upload"></i> رفع
+          </button>
+          <button class="btn btn-blue btn-xs" onclick="previewImg('${catKey}',${i})">
+            <i class="fas fa-eye"></i>
+          </button>
+          <button class="btn btn-red btn-xs" onclick="clearImg('${catKey}',${i},'${img.key}')">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function onImgUrl(inp, cat, idx, key) {
+  const val = inp.value.trim();
+  if (val) { S.images[key] = val; document.getElementById(`iup-${cat}-${idx}`).classList.add('changed'); }
+  else { delete S.images[key]; document.getElementById(`iup-${cat}-${idx}`).classList.remove('changed'); }
+  markDirty();
+  updateBadge('img-' + cat.replace(/_/g,'-'));
+}
+
+function previewImg(cat, idx) {
+  const url = document.getElementById(`iurl-${cat}-${idx}`).value.trim();
+  if (url) { const img = document.getElementById(`ithumb-${cat}-${idx}`); img.src = url; img.style.opacity = '1'; }
+}
+
+function clearImg(cat, idx, key) {
+  document.getElementById(`iurl-${cat}-${idx}`).value = '';
+  delete S.images[key];
+  const item = IMG_DATA[cat]?.[idx];
+  if (item) {
+    const base = item.base || BASE;
+    document.getElementById(`ithumb-${cat}-${idx}`).src = base + item.key;
+  }
+  document.getElementById(`iup-${cat}-${idx}`).classList.remove('changed');
+  markDirty();
+}
+
+function triggerUpload(cat, idx, key) {
+  fileTarget = { cat, idx, key };
+  document.getElementById('fileInput').click();
+}
+
+function onFile(e) {
+  const file = e.target.files[0];
+  if (!file || !fileTarget) return;
+  const { cat, idx, key } = fileTarget;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const url = ev.target.result;
+    document.getElementById(`iurl-${cat}-${idx}`).value = url;
+    const thumb = document.getElementById(`ithumb-${cat}-${idx}`);
+    thumb.src = url; thumb.style.opacity = '1';
+    S.images[key] = url;
+    document.getElementById(`iup-${cat}-${idx}`).classList.add('changed');
+    markDirty();
+    toast('تم رفع الصورة — اضغط حفظ لتطبيقها', 'i');
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+/* ════════════════════════════════════════════
+   FONTS
+════════════════════════════════════════════ */
+function previewFont(selId, prevId) {
+  const font = document.getElementById(selId).value;
+  if (font && !loadedFonts.has(font)) {
+    const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = `https://fonts.googleapis.com/css2?family=${font.replace(/ /g,'+')}:wght@400;700&display=swap`;
+    document.head.appendChild(l); loadedFonts.add(font);
+  }
+  document.getElementById(prevId).style.fontFamily = font ? `'${font}',sans-serif` : '';
+  markDirty();
+}
+
+function syncColor(hexId, pickId) {
+  const v = document.getElementById(hexId).value.trim();
+  if (/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(v)) document.getElementById(pickId).value = v;
+  markDirty();
+}
+
+/* ════════════════════════════════════════════
+   DIRTY TRACKING
+════════════════════════════════════════════ */
+function markDirty() {
+  dirty = Object.keys(S.images).length + Object.keys(S.texts).length
+    + [S.bodyFont,S.headingFont].filter(Boolean).length;
+  const badge = document.getElementById('changesBadge');
+  document.getElementById('changesCount').textContent = dirty;
+  badge.style.display = dirty > 0 ? 'flex' : 'none';
+}
+
+function updateBadge(sectionKey) {
+  const badge = document.getElementById('badge-' + sectionKey);
+  if (!badge) return;
+  // count relevant changes
+  let count = 0;
+  const sec = SECTION_TEXTS[sectionKey.replace('img-','').replace(/-/g,'_')];
+  if (sec) count = sec.items.filter(i => S.texts[i.orig]).length;
+  const imgCat = sectionKey.replace('img-','').replace(/-/g,'_');
+  if (IMG_DATA[imgCat]) count += Object.keys(S.images).filter(k => IMG_DATA[imgCat].some(i=>i.key===k)).length;
+  badge.textContent = count;
+  badge.classList.toggle('on', count > 0);
+}
+
+function updateAllBadges() {
+  Object.keys(SECTION_TEXTS).forEach(k => updateBadge(k));
+  Object.keys(IMG_DATA).forEach(k => updateBadge('img-' + k.replace(/_/g,'-')));
+  const styleCount = [S.bodyFont,S.headingFont,S.bodyColor,S.headingColor].filter(Boolean).length;
+  const sb = document.getElementById('badge-style');
+  if (sb) { sb.textContent = styleCount; sb.classList.toggle('on', styleCount>0); }
+}
+
+/* ════════════════════════════════════════════
+   SAVE / RESET
+════════════════════════════════════════════ */
+function saveAll() {
+  S.bodyFont     = document.getElementById('bodyFont').value;
+  S.headingFont  = document.getElementById('headingFont').value;
+  S.fontSize     = parseInt(document.getElementById('fontSize').value);
+  S.bodyColor    = document.getElementById('bodyColor').value;
+  S.headingColor = document.getElementById('headingColor').value;
+
+  // collect all text inputs
+  document.querySelectorAll('[id^="tinp-"]').forEach(inp => {
+    const orig = decodeURIComponent(inp.dataset.orig || '');
+    const val = inp.value.trim();
+    if (val && val !== orig) S.texts[orig] = val;
+    else delete S.texts[orig];
+  });
+
+  // collect all image urls
+  document.querySelectorAll('.img-url-inp').forEach(inp => {
+    const key = inp.dataset.key; const val = inp.value.trim();
+    if (key && val) S.images[key] = val;
+    else if (key) delete S.images[key];
+  });
+
+  localStorage.setItem(KEY, JSON.stringify(S));
+  dirty = 0;
+  document.getElementById('changesBadge').style.display = 'none';
+  updateAllBadges();
+  renderOverview();
+  toast('✓ تم حفظ جميع التغييرات — افتح الموقع لرؤية النتيجة', 's');
+}
+
+function resetAll() {
+  if (!confirm('هل تريد حذف جميع التعديلات وإعادة الموقع لمظهره الأصلي؟\nلا يمكن التراجع عن هذا الإجراء.')) return;
+  localStorage.removeItem(KEY);
+  toast('تم إعادة التعيين', 'e');
+  setTimeout(() => location.reload(), 800);
+}
+
+/* ════════════════════════════════════════════
+   RESTORE SAVED VALUES
+════════════════════════════════════════════ */
+function restoreValues() {
+  if (S.bodyFont) { document.getElementById('bodyFont').value = S.bodyFont; previewFont('bodyFont','bodyFontPrev'); }
+  if (S.headingFont) { document.getElementById('headingFont').value = S.headingFont; previewFont('headingFont','headingFontPrev'); }
+  if (S.fontSize) { document.getElementById('fontSize').value = S.fontSize; document.getElementById('fontSizeVal').textContent = S.fontSize+'px'; }
+  if (S.bodyColor) { document.getElementById('bodyColor').value = S.bodyColor; document.getElementById('bodyColorHex').value = S.bodyColor; }
+  if (S.headingColor) { document.getElementById('headingColor').value = S.headingColor; document.getElementById('headingColorHex').value = S.headingColor; }
+}
+
+/* ════════════════════════════════════════════
+   TOAST
+════════════════════════════════════════════ */
+let tT;
+function toast(msg, type='s') {
+  const el = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  el.className = type + ' show';
+  el.querySelector('i').className = type==='s'?'fas fa-check-circle':type==='e'?'fas fa-exclamation-circle':'fas fa-info-circle';
+  clearTimeout(tT); tT = setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+/* ════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  /* ── AUTH CHECK ── */
+  setupPinInputs();
+  if (isAuthed()) {
+    document.getElementById('loginOverlay').classList.add('hidden');
+  } else {
+    setTimeout(() => document.querySelector('.pin-cell').focus(), 200);
+  }
+
+  loadS();
+
+  // Build all text sections
+  buildTextSection('hero',         'hero-texts');
+  buildTextSection('principles',   'principles-texts');
+  buildTextSection('plans',        'plans-texts');
+  buildTextSection('features',     'features-texts');
+  buildTextSection('testimonials', 'testimonials-texts');
+  buildTextSection('pricing',      'pricing-texts');
+  buildTextSection('faq',          'faq-texts');
+
+  // Build all image grids
+  buildImgGrid('logos',       'grid-logos');
+  buildImgGrid('hero-imgs',   'grid-hero-imgs');
+  buildImgGrid('media',       'grid-media');
+  buildImgGrid('app',         'grid-app');
+  buildImgGrid('plans-imgs',  'grid-plans-imgs');
+  buildImgGrid('transforms',  'grid-transforms');
+  buildImgGrid('icons',       'grid-icons');
+
+  restoreValues();
+  renderOverview();
+  updateAllBadges();
+  markDirty();
+});
+</script>
+</body>
+</html>
